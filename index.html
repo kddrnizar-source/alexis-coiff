@@ -176,11 +176,10 @@ var now=new Date(),pad=function(x){return String(x).padStart(2,"0")};
 var o={no:String(now.getFullYear()).slice(2)+pad(now.getMonth()+1)+pad(now.getDate())+"-"+pad(now.getHours())+pad(now.getMinutes()),date:pad(now.getDate())+"/"+pad(now.getMonth()+1)+"/"+now.getFullYear(),nom:$("nom").value.trim(),tel:$("tel").value.trim(),adr:$("adr").value.trim(),l:lines(),t:total()};
 var txt="Nouvelle commande Alexis.coiff n° "+o.no+"\nClient : "+o.nom+"\nTéléphone : "+o.tel+"\nAdresse : "+o.adr+"\n\n"+o.l.map(function(l){return l.q+" x "+l.n+" : "+money(l.q*l.p)}).join("\n")+"\n\nTotal : "+money(o.t);
 var wa="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(txt);
-try{var doc=makePdf(o),file=new File([doc.output("blob")],"commande-"+o.no+".pdf",{type:"application/pdf"});
-if(navigator.canShare&&navigator.canShare({files:[file]})){
-navigator.share({files:[file],text:txt}).then(function(){done()}).catch(function(){$("msg").textContent="Envoi annulé. Réessayez et choisissez WhatsApp."});
-}else{doc.save("commande-"+o.no+".pdf");window.open(wa,"_blank");$("msg").textContent="Le PDF est téléchargé et WhatsApp s’ouvre avec le résumé. Joignez le PDF au message.";done(true)}
-}catch(err){window.open(wa,"_blank");$("msg").textContent="Le PDF n’a pas pu être créé. Le résumé est envoyé sur WhatsApp.";done(true)}};
+if(/x/i.test(WHATSAPP)||WHATSAPP.length<8){$("msg").textContent="Le numéro WhatsApp de la boutique n’est pas encore configuré.";return}
+window.open(wa,"_blank");var pdf="";
+try{makePdf(o).save("commande-"+o.no+".pdf");pdf=" Un bon de commande PDF est aussi téléchargé sur votre téléphone."}catch(err){}
+$("msg").textContent="Votre commande est prête dans WhatsApp, à destination de la boutique. Appuyez sur « Envoyer » pour la valider."+pdf;done(true)};
 function done(keep){cart={};render();if(!keep)$("modal").classList.remove("open");$("cart").classList.remove("open")}
 /* Administration : protection légère côté navigateur, pas un vrai verrou. */
 function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
